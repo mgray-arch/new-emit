@@ -155,6 +155,8 @@ export function isPublicPath(pathname: string): boolean {
   if (pathname === "/api/integrations/sam-load") return true;
   // Resend inbound BOL mail. The handler rejects any request without a valid webhook signature.
   if (pathname === "/api/integrations/inbound-email") return true;
+  // Resend inbound replies to a portal message. The handler checks RESEND_WEBHOOK_SECRET.
+  if (pathname === "/api/integrations/message-reply") return true;
   return false;
 }
 

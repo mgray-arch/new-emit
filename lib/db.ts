@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_changed_at TEXT,
   password_epoch INTEGER NOT NULL DEFAULT 0,
   chat_enabled INTEGER NOT NULL DEFAULT 0,
+  message_email_enabled INTEGER NOT NULL DEFAULT 1,
   profile TEXT,
   created_at TEXT NOT NULL
 );
@@ -289,6 +290,23 @@ CREATE TABLE IF NOT EXISTS message_reads (
   read_seq INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS message_reply_tokens (
+  token TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  load_id TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS message_reply_tokens_user ON message_reply_tokens(user_id);
+
+CREATE TABLE IF NOT EXISTS message_reply_receipts (
+  provider_id TEXT PRIMARY KEY,
+  token TEXT,
+  user_id TEXT,
+  outcome TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS order_seen (
   user_id TEXT NOT NULL,
   load_id TEXT NOT NULL,
@@ -483,6 +501,7 @@ export async function openDatabase(file?: string): Promise<SqlDatabase> {
   await migrateLoadSource(db);
   await migrateChatEnabled(db);
   await ensureColumn(db, "users", "profile", "TEXT");
+  await migrateMessageEmail(db);
   await migrateLoadStatus(db);
   await ensureColumn(db, "loads", "driver_name", "TEXT");
   await migrateBolPrintColumns(db);
@@ -909,6 +928,25 @@ async function migrateLoadSource(db: SqlDatabase): Promise<void> {
 /** EMIT chat is off until Select turns it on. Select staff are not gated by this column. */
 async function migrateChatEnabled(db: SqlDatabase): Promise<void> {
   await ensureColumn(db, "users", "chat_enabled", "INTEGER NOT NULL DEFAULT 0");
+}
+
+/** Message email is on until that person turns it off. Existing accounts stay on. */
+async function migrateMessageEmail(db: SqlDatabase): Promise<void> {
+  await ensureColumn(db, "users", "message_email_enabled", "INTEGER NOT NULL DEFAULT 1");
+  await db.exec(`CREATE TABLE IF NOT EXISTS message_reply_tokens (
+    token TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    load_id TEXT,
+    created_at TEXT NOT NULL
+  )`);
+  await db.exec(`CREATE INDEX IF NOT EXISTS message_reply_tokens_user ON message_reply_tokens(user_id)`);
+  await db.exec(`CREATE TABLE IF NOT EXISTS message_reply_receipts (
+    provider_id TEXT PRIMARY KEY,
+    token TEXT,
+    user_id TEXT,
+    outcome TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`);
 }
 
 /** Older print rows only stored who and when. Version, carrier, and fingerprint are added beside them. */

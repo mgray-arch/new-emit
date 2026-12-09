@@ -37,6 +37,7 @@ describe("boundaries", () => {
     expect(isPublicPath("/api/auth/providers")).toBe(true);
     expect(isPublicPath("/api/admin/users")).toBe(false);
     expect(isPublicPath("/api/me/password")).toBe(false);
+    expect(isPublicPath("/api/me/message-email")).toBe(false);
     expect(isPublicPath("/api/auth/google")).toBe(false);
     expect(isPublicPath("/api/auth/google/callback")).toBe(false);
     expect(isPublicPath("/api/auth/select-setup")).toBe(true);
@@ -51,6 +52,7 @@ describe("boundaries", () => {
     expect(isPublicPath("/api/integrations/loads/import")).toBe(true);
     expect(isPublicPath("/api/integrations/sam-load")).toBe(true);
     expect(isPublicPath("/api/integrations/inbound-email")).toBe(true);
+    expect(isPublicPath("/api/integrations/message-reply")).toBe(true);
     expect(isPublicPath("/api/integrations")).toBe(false);
     expect(isPublicPath("/api/documents/abc")).toBe(false);
     expect(isPublicPath("/api/carrier-photos/abc")).toBe(false);

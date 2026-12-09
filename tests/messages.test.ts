@@ -21,7 +21,16 @@ import { adminSession, customerSession, expectNoSecrets, seededPortal, sessionCo
 
 let ctx: PortalContext;
 const savedEnv: Record<string, string | undefined> = {};
-const ENV_KEYS = ["SLACK_MESSAGES_WEBHOOK_URL", "MESSAGE_NOTIFY_EMAILS", "AI_API_KEY", "AI_BASE_URL"];
+const ENV_KEYS = [
+  "SLACK_MESSAGES_WEBHOOK_URL",
+  "MESSAGE_NOTIFY_EMAILS",
+  "AI_API_KEY",
+  "AI_BASE_URL",
+  "RESEND_API_KEY",
+  "RESEND_WEBHOOK_SECRET",
+  "MESSAGE_EMAIL_FROM",
+  "MESSAGE_REPLY_DOMAIN",
+];
 
 beforeAll(async () => {
   ctx = await seededPortal();

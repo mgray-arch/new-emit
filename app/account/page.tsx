@@ -10,11 +10,18 @@ export default function AccountPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [emailEnabled, setEmailEnabled] = useState<boolean | null>(null);
+  const [emailMessage, setEmailMessage] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [emailPending, setEmailPending] = useState(false);
 
   useEffect(() => {
     fetch("/api/me")
       .then((response) => (response.ok ? response.json() : null))
-      .then((body) => setReadOnly(Boolean(body?.readOnly)))
+      .then((body) => {
+        setReadOnly(Boolean(body?.readOnly));
+        if (body && typeof body.messageEmailEnabled === "boolean") setEmailEnabled(body.messageEmailEnabled);
+      })
       .catch(() => setReadOnly(false));
   }, []);
 
@@ -43,12 +50,41 @@ export default function AccountPage() {
     setMessage("Password changed. Use it the next time you sign in.");
   }
 
+  async function setMessageEmail(enabled: boolean) {
+    if (readOnly) {
+      setEmailError("View-as is read-only. Switch back to Select view to change anything.");
+      return;
+    }
+    const previous = emailEnabled;
+    setEmailEnabled(enabled);
+    setEmailPending(true);
+    setEmailMessage("");
+    setEmailError("");
+    const response = await fetch("/api/me/message-email", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ enabled }),
+    });
+    const body = await response.json().catch(() => ({}));
+    setEmailPending(false);
+    if (!response.ok) {
+      setEmailEnabled(previous);
+      setEmailError(body.error || "Could not save that setting");
+      return;
+    }
+    setEmailEnabled(Boolean(body.messageEmailEnabled));
+    setEmailMessage(body.messageEmailEnabled ? "Message emails are on." : "Message emails are off.");
+  }
+
   return (
     <Shell>
       <main className="page">
-        <h1>PASSWORD</h1>
+        <h1>Account</h1>
+        <p className="lede">Password and message emails for this account.</p>
+        {readOnly ? <p className="error">View-as is read-only. This preview cannot change the account.</p> : null}
+
+        <h2>PASSWORD</h2>
         <p className="lede">Change the password for this account. Use at least 10 characters.</p>
-        {readOnly ? <p className="error">View-as is read-only. This preview cannot change a password.</p> : null}
         <form onSubmit={submit} style={{ maxWidth: 420 }}>
           {error && <p className="error">{error}</p>}
           {message && <p className="mini">{message}</p>}
@@ -79,6 +115,27 @@ export default function AccountPage() {
             {pending ? "Saving…" : "Change password"}
           </button>
         </form>
+
+        <h2>MESSAGE EMAILS</h2>
+        <p className="lede">
+          When someone posts in Messages, you get one email with the full note. Reply to that email to post back in the
+          same thread. This is on until you turn it off.
+        </p>
+        {emailError && <p className="error">{emailError}</p>}
+        {emailMessage && <p className="mini">{emailMessage}</p>}
+        {emailEnabled === null ? (
+          <p className="mini">Loading…</p>
+        ) : (
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={emailEnabled}
+              disabled={readOnly || emailPending}
+              onChange={(event) => void setMessageEmail(event.target.checked)}
+            />
+            <span>Email me when someone posts in Messages</span>
+          </label>
+        )}
       </main>
     </Shell>
   );
