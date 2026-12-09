@@ -125,9 +125,12 @@ Leave these blank unless you are turning that feature on:
 | `SLACK_NEW_LOADS_WEBHOOK_URL` | Slack incoming webhook for a new-load note. Unset: no Slack message is sent. The note names every stop, the owner, and who entered the load. It does not include a price, EMIT's cost, carrier pay, or SAM. A missing equipment type or destination adds a line that the owner needs a human check. |
 | `SLACK_USER_ID_DREW`, `SLACK_USER_ID_AINSLEY` | Optional Slack member ids (like `U012ABCDEF`) so that note @mentions Drew or Ainsley. Unset: the note uses the plain name. Drew owns every load into Price, UT, plus flatbed and hot shot loads into Texas. Ainsley owns every other load. |
 | `SLACK_MESSAGES_WEBHOOK_URL` | Slack incoming webhook when an EMIT user posts in Messages. Unset: no Slack message is sent. The note has the load number (when one is attached), a short preview, and a link. It does not include the full message or carrier pay. |
-| `MESSAGE_NOTIFY_EMAILS` | Optional comma-separated addresses for that same note. Message notes are not emailed. Setting this does not send mail and does not block the message. |
+| `MESSAGE_NOTIFY_EMAILS` | Optional comma-separated addresses for that Slack-style note. This list is not emailed. People who can open Messages get their own email when message email is configured. Setting this does not block the message. |
 | `INBOUND_EMAIL_WEBHOOK_SECRET` | Signing secret for BOL email received at the portal. See **Inbound BOL email**. Unsigned requests are rejected. |
-| `RESEND_API_KEY` | Downloads those attachments after the signature checks out. The portal does not send mail with it. |
+| `RESEND_API_KEY` | Resend API key. Downloads BOL attachments, sends Messages email, and reads a reply. Unset: Messages still saves and no email goes out. |
+| `RESEND_WEBHOOK_SECRET` | Signing secret for replies to a portal message. See **Message email**. Not the BOL secret. Unsigned requests are rejected. |
+| `MESSAGE_EMAIL_FROM` | From address on the reply domain, for example `EMIT Portal <messages@reply.emit-shipping.app>`. Unset: no message email is sent. |
+| `MESSAGE_REPLY_DOMAIN` | Optional. Defaults to the domain of `MESSAGE_EMAIL_FROM`. Set it only when replies should use a different domain. |
 | `INBOUND_EMAIL_ALLOWED_SENDERS` | Who may file a BOL. Unset means `goselect.com` only. |
 
 Do not set `DEMO_USER_PASSWORD` in production. Do not set a Gmail client. Order mail has been removed.
@@ -374,7 +377,7 @@ Delivery stops link to a saved location only on an exact dock: the same normaliz
 
 ## Inbound BOL email
 
-SAM generates a bill of lading and emails it. The portal receives that message at `bol@bol.emit-shipping.app` and files the PDF itself. There is no mailbox bot and no Gmail client. The portal still does not send mail.
+SAM generates a bill of lading and emails it. The portal receives that message at `bol@bol.emit-shipping.app` and files the PDF itself. There is no mailbox bot and no Gmail client. Filing that BOL does not send mail. A reply to a portal message that lands on this same webhook is posted into Messages instead of being filed. See **Message email**.
 
 Resend is the receiver. The webhook is `POST /api/integrations/inbound-email`. Resend signs the body (Svix). A missing secret, a missing signature, a stale timestamp, or a bad signature is 401 and nothing is stored. After the signature checks out, the portal downloads PDF and image attachments with `RESEND_API_KEY`. That key is not used to send mail.
 
@@ -405,13 +408,52 @@ Use a subdomain so this does not take over mail for `emit-shipping.app` if that 
 | Variable | Value |
 | --- | --- |
 | `INBOUND_EMAIL_WEBHOOK_SECRET` | The webhook signing secret from step 6. At least 16 characters. |
-| `RESEND_API_KEY` | A Resend API key. The portal uses it only to download attachments after the signature checks out. |
+| `RESEND_API_KEY` | A Resend API key that can read received mail. The BOL path uses it to download attachments after the signature checks out. The same key sends Messages email when that feature is turned on. |
 | `INBOUND_EMAIL_ALLOWED_SENDERS` | `goselect.com`. If SAM's From address is not on `goselect.com`, add it, comma-separated: `goselect.com,notifications@sam.example`. A domain allows that domain and its subdomains. A full address allows only that mailbox. Unset means `goselect.com` only. |
 
 Do not commit the secret or the API key. Do not put them in the webhook URL.
 
 8. Redeploy Production. A deployment that is already built does not see new variables.
 9. Send one bill of lading from an allowed address to `bol@bol.emit-shipping.app`. Sign in as Select, open Review, and confirm the inbound mail line. A clear BOL is on the order. Anything that is not a clear BOL, or that does not match one order, is in the queue and is not on a receiver link.
+
+## Message email
+
+When someone posts in Messages, each other person who can open that thread gets one email. The email has the full note, the sender's name, the load when one is attached, and a link back to Messages. Reply to the email and the reply is posted in that same thread as you. Quoted history and a phone signature are left off. Out-of-office and other automatic replies are ignored. The person who wrote the note does not get a copy of their own note.
+
+Each person can turn this off on Account. It is on until they turn it off. An EMIT user whose chat is off does not get the email, because they cannot open Messages. Select staff do. Submitting an order still does not send email. A carrier assignment still does not send email.
+
+Use a new subdomain, `reply.emit-shipping.app`. Do not put this mail on `emit-shipping.app` (that would take over the website's mail if that name ever has a mailbox) and do not put it on `bol.emit-shipping.app` (that mailbox is only for bills of lading). One Resend domain both sends the note and receives the reply. The portal puts a private address on each email, so a reply comes back to the right person. You do not create a mailbox for each person.
+
+Resend sends every received email to every `email.received` webhook on the account. Leave the BOL webhook as it is. Add a second webhook for replies. If a reply also hits the BOL webhook, the portal posts it to Messages and does not file it as a bill of lading.
+
+### What Mike sets up
+
+1. In Resend, open Domains and add `reply.emit-shipping.app`. Turn Sending on and Receiving on. Leave open tracking and click tracking off, so the link in the email is not rewritten.
+2. Resend shows DNS records for that domain. At the DNS host for `emit-shipping.app` (the registrar, or Vercel → Domains → the domain → DNS, if Vercel is the DNS host), add every record on that screen. Copy the type, the name, and the value. Do not change the website A or CNAME record. Do not change the `bol` MX record.
+3. The receiving record is an MX, and Resend does not use one fixed host. The screen may show `receive.forge.rmta.net`, a regional name such as `receive-euw1.forge.rmta.net`, or `inbound-smtp.<region>.amazonaws.com`. Use the value on the screen.
+   - Type: `MX`
+   - Name / host: `reply`
+   - Value: the host Resend shows
+   - Priority: `10`
+   This must be the only MX on `reply.emit-shipping.app`. Do not add this MX on `@`.
+4. Add the sending records Resend shows on the same page. Those are TXT records (DKIM, and SPF when Resend shows one). The name and the value are on the screen. They are not the website.
+5. In Resend, confirm the records and wait until the domain is verified for sending and for receiving.
+6. In Resend, open Webhooks → Add. Do not edit the BOL webhook.
+   - Endpoint: `https://emit-shipping.app/api/integrations/message-reply`
+   - Event: `email.received` only.
+   - Open the saved webhook and copy the signing secret. It starts with `whsec_`. This is a different secret from the BOL webhook.
+7. In the Vercel project [new-emit](https://vercel.com/mgray-arch/new-emit) → Settings → Environment Variables, for Production (and Preview if you want to try it there):
+
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | A Resend API key that can send mail and read received mail. If this is already set for BOL downloads, leave it when that key is a full-access key. |
+| `RESEND_WEBHOOK_SECRET` | The signing secret from step 6. Not `INBOUND_EMAIL_WEBHOOK_SECRET`. |
+| `MESSAGE_EMAIL_FROM` | `EMIT Portal <messages@reply.emit-shipping.app>` |
+
+Do not commit the secret or the API key. Do not put them in the webhook URL. Leave `MESSAGE_REPLY_DOMAIN` unset. The portal uses the domain in `MESSAGE_EMAIL_FROM`.
+
+8. Redeploy Production. A deployment that is already built does not see new variables. Until these are set, Messages still works and no email is sent.
+9. Sign in, open Account, and confirm **Email me when someone posts in Messages** is checked. Have someone else post in Messages. The email should arrive with the full note. Reply to it. The reply should show in Messages under your name. Turn the Account checkbox off and the next note should not email you.
 
 ## Load status
 

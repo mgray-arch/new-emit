@@ -171,7 +171,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           { href: "/admin/settings", label: "Settings", on: pathname.startsWith("/admin/settings") },
         ]
       : []),
-    { href: "/account", label: "Password", on: pathname === "/account" },
+    { href: "/account", label: "Account", on: pathname === "/account" },
   ];
 
   return (

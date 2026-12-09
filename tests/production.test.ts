@@ -154,11 +154,14 @@ describe("production sign-in and an empty database", () => {
     const loginSource = readFileSync("app/api/auth/login/route.ts", "utf8");
     expect(loginSource).not.toMatch(/ALLOW_PASSWORD_LOGIN|passwordLoginAllowed|DEMO_SEED/);
     const lib = readdirSync("lib")
-      .filter((name) => name.endsWith(".ts"))
+      .filter((name) => name.endsWith(".ts") && name !== "message-email.ts")
       .map((name) => readFileSync(path.join("lib", name), "utf8"))
       .join("\n");
     expect(lib).not.toMatch(/gmail\.googleapis|GMAIL_CLIENT|GMAIL_REFRESH|sendOrderConfirmation|nextLoadNumber|EMAIL_FROM|EMAIL_API_KEY|EMAIL_API_URL|api\.resend\.com|sendEmail/);
-    expect(readFileSync("lib/orders.ts", "utf8")).not.toMatch(/sendEmail|EMAIL_FROM/);
+    expect(readFileSync("lib/orders.ts", "utf8")).not.toMatch(/sendEmail|EMAIL_FROM|api\.resend\.com/);
+    const messageEmail = readFileSync("lib/message-email.ts", "utf8");
+    expect(messageEmail).toMatch(/api\.resend\.com/);
+    expect(messageEmail).not.toMatch(/gmail\.googleapis|sendOrderConfirmation|GMAIL_CLIENT/);
     process.env.DEMO_SEED = "false";
     delete process.env.ALLOW_PASSWORD_LOGIN;
     const admin = await sessionCookie(adminSession());
@@ -566,7 +569,9 @@ describe("Select load numbers", () => {
     const pending = await upgraded.prepare(`SELECT load_number FROM loads WHERE id = ?`).get("old-2");
     expect(pending?.load_number).toBeNull();
     const columns = (await upgraded.prepare(`PRAGMA table_info(users)`).all()) as Array<{ name: string }>;
-    expect(columns.map((column) => column.name)).toEqual(expect.arrayContaining(["active", "password_epoch", "chat_enabled"]));
+    expect(columns.map((column) => column.name)).toEqual(
+      expect.arrayContaining(["active", "password_epoch", "chat_enabled", "message_email_enabled"]),
+    );
     const fresh = await upgraded.prepare(`SELECT chat_enabled FROM users WHERE email = ?`).get("lead@emit.example");
     if (!fresh) {
       await upgraded
@@ -577,6 +582,10 @@ describe("Select load numbers", () => {
       .prepare(`SELECT chat_enabled FROM users WHERE email IN ('lead@emit.example', 'chat.off@emit.example')`)
       .get();
     expect(Number(chatFlag?.chat_enabled ?? 0)).toBe(0);
+    const emailPref = await upgraded
+      .prepare(`SELECT message_email_enabled FROM users WHERE email IN ('lead@emit.example', 'chat.off@emit.example')`)
+      .get();
+    expect(Number(emailPref?.message_email_enabled)).toBe(1);
     const loadColumns = (await upgraded.prepare(`PRAGMA table_info(loads)`).all()) as Array<{ name: string }>;
     expect(loadColumns.map((column) => column.name)).toEqual(
       expect.arrayContaining([

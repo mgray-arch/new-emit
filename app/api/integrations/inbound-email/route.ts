@@ -6,6 +6,8 @@ import {
   type InboundAttachmentInput,
   type InboundEmailResult,
 } from "@/lib/inbound-email";
+import { eventHasReplyAddress, messageReplyDomain, receiveMessageReply } from "@/lib/message-email";
+import { postMessage } from "@/lib/messages";
 import { MAX_UPLOAD_BYTES } from "@/lib/documents";
 import { errorResponse, json, PortalError } from "@/lib/http";
 import { clientIp } from "@/lib/passwords";
@@ -14,7 +16,7 @@ import { readyPortal } from "@/lib/portal";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Resend receiving API. This route does not send mail. */
+/** Resend receiving API. BOL filing does not send mail. A reply-token address is a portal message. */
 const RECEIVING_API = "https://api.resend.com/emails/receiving";
 
 interface ListedAttachment {
@@ -190,6 +192,11 @@ export async function POST(req: Request) {
     const record = data as Record<string, unknown>;
     const providerId = safeId(record.email_id);
     if (!providerId) return json({ error: "Invalid payload" }, 400);
+    if (eventHasReplyAddress(body)) {
+      if (!messageReplyDomain()) return json({ error: "Message email is not configured." }, 503);
+      const result = await receiveMessageReply(ctx, { event: body }, postMessage);
+      return json(result.body, result.status);
+    }
     const from = textField(record.from);
     const subject = textField(record.subject);
     if (!senderAllowed(from)) {
