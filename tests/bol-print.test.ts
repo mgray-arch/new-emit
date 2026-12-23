@@ -33,6 +33,7 @@ async function makeLoad(so: string) {
       headers: headers(cookie, true),
       body: JSON.stringify({
         salesOrderNumber: so,
+        truckType: "Flatbed",
         stops: [
           { kind: "pickup", place: { company: "EMIT", address1: "1 Main", city: "Sheridan", state: "WY", postalCode: "82801", country: "US" } },
           { kind: "drop", place: { company: "Acme Dock", address1: "2 Main", city: "Boise", state: "ID", postalCode: "83702", country: "US" } },

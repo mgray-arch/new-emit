@@ -304,7 +304,7 @@ describe("Select load numbers", () => {
       new Request("http://portal.test/api/orders", {
         method: "POST",
         headers: headers(customer),
-        body: JSON.stringify({ salesOrderNumber: "SO-LIVE-1", ...route, loadNumber: "111111-1" }),
+        body: JSON.stringify({ salesOrderNumber: "SO-LIVE-1", ...route, truckType: "Flatbed", loadNumber: "111111-1" }),
       }),
     );
     const order = (await created.json()).order;
@@ -358,7 +358,7 @@ describe("Select load numbers", () => {
       new Request("http://portal.test/api/orders", {
         method: "POST",
         headers: headers(customer),
-        body: JSON.stringify({ salesOrderNumber: "SO-LIVE-2", ...route }),
+        body: JSON.stringify({ salesOrderNumber: "SO-LIVE-2", ...route, truckType: "Flatbed" }),
       }),
     );
     const other = (await second.json()).order;
@@ -407,6 +407,7 @@ describe("Select load numbers", () => {
         headers: headers(customer),
         body: JSON.stringify({
           salesOrderNumber: "SO-TRACK-1",
+          truckType: "Flatbed",
           origin: route.origin,
           destination: { company: "Enchanted Rock LLC", address1: "1", city: "Cypress", state: "TX", postalCode: "77429" },
         }),

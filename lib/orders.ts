@@ -742,6 +742,7 @@ export async function submitOrder(ctx: PortalContext, input: OrderInput, actor: 
 }> {
   if (actor.viewAs) throw new PortalError("View-as is read-only. Switch back to Select view to change anything.", 403);
   if (!canAddLoads(actor)) throw new PortalError("This account can view loads but cannot add them.", 403);
+  if (!input.truckType?.trim()) throw new PortalError("Truck type is required.");
   const now = ctx.now().toISOString();
   const id = randomUUID();
   const token = randomBytes(24).toString("base64url");
@@ -852,6 +853,9 @@ export async function updateOrder(
     }
   } else if (!canEditLoad(actor)) {
     throw new PortalError("This account can view loads but cannot change them.", 403);
+  }
+  if (patch.truckType !== undefined && !patch.truckType?.trim()) {
+    throw new PortalError("Truck type is required.");
   }
   const trackingStage = advanceStage(current.trackingStage, portalStatus);
   const timeline =

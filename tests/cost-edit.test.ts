@@ -40,7 +40,7 @@ async function createLoad(salesOrderNumber: string, cookie: string) {
     new Request("http://portal.test/api/orders", {
       method: "POST",
       headers: headers(cookie),
-      body: JSON.stringify({ ...lane, salesOrderNumber }),
+      body: JSON.stringify({ ...lane, salesOrderNumber, truckType: "Flatbed" }),
     }),
   );
   expect(response.status).toBe(201);

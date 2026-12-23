@@ -41,7 +41,7 @@ async function createOrder(salesOrderNumber: string, cookie: string) {
     new Request("http://portal.test/api/orders", {
       method: "POST",
       headers: { ...headers(cookie), "content-type": "application/json" },
-      body: JSON.stringify({ salesOrderNumber, ...route }),
+      body: JSON.stringify({ salesOrderNumber, ...route, truckType: "Flatbed" }),
     }),
   );
   expect(response.status).toBe(201);

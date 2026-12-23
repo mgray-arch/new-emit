@@ -275,6 +275,7 @@ describe("carrier box follows a real assignment and print", () => {
         headers: headers(customer, true),
         body: JSON.stringify({
           salesOrderNumber: "SO-CARRIER-BOX",
+          truckType: "Flatbed",
           stops: [
             { kind: "pickup", place: { company: "EMIT", address1: "1 Main", city: "Sheridan", state: "WY", postalCode: "82801", country: "US" } },
             { kind: "drop", place: { company: "Acme Dock", address1: "2 Main", city: "Cypress", state: "TX", postalCode: "77429", country: "US" } },

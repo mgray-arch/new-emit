@@ -292,6 +292,7 @@ describe("list card stage change", () => {
         headers: headers(emit),
         body: JSON.stringify({
           salesOrderNumber: "SO-LIST-DOCK",
+          truckType: "Flatbed",
           stops: [
             { kind: "pickup", place: lane.origin },
             { kind: "drop", place: { ...lane.destination, company: "List Dock LLC", city: "Sheridan", state: "WY" } },

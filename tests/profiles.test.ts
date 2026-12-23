@@ -86,7 +86,7 @@ describe("Sales and Loader cannot see cost", () => {
       new Request("http://portal.test/api/orders", {
         method: "POST",
         headers: headers(await sessionCookie(adminSession()), true),
-        body: JSON.stringify({ ...lane, salesOrderNumber: "SO-PROFILE-COST", customerCost: 1500, rateReason: "Team" }),
+        body: JSON.stringify({ ...lane, salesOrderNumber: "SO-PROFILE-COST", truckType: "Flatbed", customerCost: 1500, rateReason: "Team" }),
       }),
     );
     expect(priced.status).toBe(201);
@@ -118,7 +118,7 @@ describe("Sales and Loader cannot see cost", () => {
       new Request("http://portal.test/api/orders", {
         method: "POST",
         headers: headers(salesCookie, true),
-        body: JSON.stringify({ ...lane, salesOrderNumber: "SO-SALES-NEW", customerCost: 2222, rateReason: "Team" }),
+        body: JSON.stringify({ ...lane, salesOrderNumber: "SO-SALES-NEW", truckType: "Flatbed", customerCost: 2222, rateReason: "Team" }),
       }),
     );
     expect(salesWrite.status).toBe(403);
@@ -145,7 +145,7 @@ describe("Sales and Loader cannot see cost", () => {
       new Request("http://portal.test/api/orders", {
         method: "POST",
         headers: headers(loaderCookie, true),
-        body: JSON.stringify({ ...lane, salesOrderNumber: "SO-LOADER-NO" }),
+        body: JSON.stringify({ ...lane, salesOrderNumber: "SO-LOADER-NO", truckType: "Flatbed" }),
       }),
     );
     expect(loaderCreate.status).toBe(403);

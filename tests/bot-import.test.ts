@@ -416,6 +416,7 @@ describe("POST /api/integrations/loads/import", () => {
         headers: { "content-type": "application/json", cookie, host: "portal.test", origin: "http://portal.test" },
         body: JSON.stringify({
           salesOrderNumber: "555001",
+          truckType: "Flatbed",
           stops: [
             { kind: "pickup", place: { company: "EMIT Portal Yard", address1: "900 Portal Lane", city: "Sheridan", state: "WY", postalCode: "82801", country: "US" } },
             { kind: "drop", place: { company: "Kodiak Portal", address1: "901 Portal Road", city: "Casper", state: "WY", postalCode: "82601", country: "US" } },
@@ -503,6 +504,7 @@ describe("POST /api/integrations/loads/import", () => {
         headers: { "content-type": "application/json", cookie, host: "portal.test", origin: "http://portal.test" },
         body: JSON.stringify({
           salesOrderNumber: "1276",
+          truckType: "Flatbed",
           stops: [
             { kind: "pickup", place: { company: "EMIT Other", address1: "902 Other Lane", city: "Sheridan", state: "WY", postalCode: "82801", country: "US" } },
             { kind: "drop", place: { company: "Other Receiver", address1: "903 Other Road", city: "Casper", state: "WY", postalCode: "82601", country: "US" } },

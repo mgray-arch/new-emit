@@ -387,6 +387,7 @@ describe("authenticated API", () => {
         headers: { "content-type": "application/json", cookie, host: "portal.test", origin: "http://portal.test" },
         body: JSON.stringify({
           salesOrderNumber: "SO-NEW-1",
+          truckType: "Flatbed",
           origin: { company: "EMIT Technologies", address1: "2437 Allen Avenue", city: "Sheridan", state: "WY", postalCode: "82801" },
           destination: { company: "Kodiak Gas Services", address1: "6801 Brooklyn Court", city: "Oklahoma City", state: "OK", postalCode: "73132" },
           shipDate: "2026-10-20",
@@ -416,6 +417,7 @@ describe("authenticated API", () => {
         headers: { "content-type": "application/json", cookie: adminCookie, host: "portal.test", origin: "http://portal.test" },
         body: JSON.stringify({
           salesOrderNumber: "SO-NEW-ADMIN",
+          truckType: "Flatbed",
           origin: { company: "EMIT Technologies", address1: "2437 Allen Avenue", city: "Sheridan", state: "WY", postalCode: "82801" },
           destination: { company: "Kodiak Gas Services", address1: "6801 Brooklyn Court", city: "Oklahoma City", state: "OK", postalCode: "73132" },
           shipDate: "2026-10-20",

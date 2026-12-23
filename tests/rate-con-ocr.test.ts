@@ -66,6 +66,7 @@ describe("rate confirmations hidden in images", () => {
         headers: { "content-type": "application/json", cookie, host: "portal.test", origin: "http://portal.test" },
         body: JSON.stringify({
           salesOrderNumber: "SO-OCR-1",
+          truckType: "Flatbed",
           stops: [
             {
               kind: "pickup",

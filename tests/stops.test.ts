@@ -39,6 +39,7 @@ describe("stop sequence", () => {
       salesOrderNumber: "SO-LEGACY",
       origin: pickup("EMIT", "Sheridan", "WY").place,
       destination: drop("Kodiak", "Oklahoma City", "OK").place,
+      truckType: "Flatbed",
     });
     expect(legacy.success).toBe(true);
   });
@@ -51,6 +52,7 @@ describe("stop sequence", () => {
         headers: { "content-type": "application/json", cookie, host: "portal.test", origin: "http://portal.test" },
         body: JSON.stringify({
           salesOrderNumber: "SO-MULTI-1",
+          truckType: "Flatbed",
           stops: [
             { id: "a", ...pickup("EMIT Technologies", "Sheridan", "WY") },
             { id: "b", ...drop("Enchanted Rock LLC", "Cypress", "TX") },
@@ -119,6 +121,7 @@ describe("stop sequence", () => {
         headers: { "content-type": "application/json", cookie, host: "portal.test", origin: "http://portal.test" },
         body: JSON.stringify({
           salesOrderNumber: "SO-MID-DROP",
+          truckType: "Flatbed",
           stops: [
             { id: "p", ...pickup("EMIT Technologies", "Sheridan", "WY") },
             { id: "e", ...drop("Enchanted Rock LLC", "Cypress", "TX") },
@@ -164,6 +167,7 @@ describe("stop sequence", () => {
   it("sends the full stop sequence to SAM and drops carrier fields on the way back", () => {
     const input = orderInputSchema.parse({
       salesOrderNumber: "SO-SAM-STOPS",
+      truckType: "Flatbed",
       shipDate: "2026-10-20",
       shipTime: "14:30",
       mustDeliverDate: "2026-10-22",

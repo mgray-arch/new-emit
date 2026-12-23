@@ -38,6 +38,7 @@ const yard = {
 function orderBody(salesOrderNumber: string, destination: Record<string, string>, extra?: Record<string, unknown>) {
   return {
     salesOrderNumber,
+    truckType: "Flatbed",
     stops: [
       { id: "pickup-1", kind: "pickup", place: yard },
       { id: "drop-1", kind: "drop", place: destination, ...extra },
@@ -171,6 +172,7 @@ describe("duplicate detection", () => {
         headers: headers(cookie),
         body: JSON.stringify({
           salesOrderNumber: "SO-LOC-ONCE",
+          truckType: "Flatbed",
           stops: [
             {
               id: "pickup-1",
@@ -225,6 +227,7 @@ describe("duplicate detection", () => {
         headers: headers(cookie),
         body: JSON.stringify({
           salesOrderNumber: "SO-LOC-YARD",
+          truckType: "Flatbed",
           origin: yard,
           destination: {
             company: "Plain Drop Co",

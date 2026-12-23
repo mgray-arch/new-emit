@@ -128,6 +128,7 @@ export default function Dashboard({ startNew = false }: { startNew?: boolean }) 
   const [submitted, setSubmitted] = useState<CustomerOrder | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [truckTypeError, setTruckTypeError] = useState("");
   const [soWarning, setSoWarning] = useState("");
   const [confirmReady, setConfirmReady] = useState(false);
   const [pendingReadyId, setPendingReadyId] = useState<string | null>(null);
@@ -264,6 +265,7 @@ export default function Dashboard({ startNew = false }: { startNew?: boolean }) 
     setEditing(null);
     setSubmitted(null);
     setFormError("");
+    setTruckTypeError("");
     setSoWarning("");
     setCreating(true);
   }
@@ -277,6 +279,7 @@ export default function Dashboard({ startNew = false }: { startNew?: boolean }) 
     setDraft(draftFromOrder(body.order));
     setSubmitted(null);
     setFormError("");
+    setTruckTypeError("");
     setSoWarning("");
     setCreating(false);
   }
@@ -361,6 +364,16 @@ export default function Dashboard({ startNew = false }: { startNew?: boolean }) 
       setFormError(soErrors[0]);
       return;
     }
+    if (!draft.truckType.trim()) {
+      setConfirmReady(false);
+      setFormError("Truck type is required.");
+      setTruckTypeError("Truck type is required.");
+      const field = document.getElementById("load-truck-type");
+      field?.scrollIntoView({ block: "center" });
+      field?.focus();
+      return;
+    }
+    setTruckTypeError("");
     if (stageBecomesReadyToShip(editing?.portalStatus, draft.portalStatus) && !forceReady) {
       setConfirmReady(true);
       setFormError("");
@@ -516,6 +529,7 @@ export default function Dashboard({ startNew = false }: { startNew?: boolean }) 
               setDraft(emptyDraft());
               setSubmitted(null);
               setFormError("");
+              setTruckTypeError("");
             }}
           >
             New load
@@ -842,7 +856,11 @@ export default function Dashboard({ startNew = false }: { startNew?: boolean }) 
             {soWarning && <p className="warn">{soWarning}</p>}
             <LoadForm
               draft={draft}
-              setDraft={setDraft}
+              setDraft={(next) => {
+                setDraft(next);
+                if (next.truckType.trim()) setTruckTypeError("");
+              }}
+              truckTypeError={truckTypeError}
               order={editing}
               sites={sites}
               hideCommercial={!showPricing}
