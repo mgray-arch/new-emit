@@ -63,7 +63,7 @@ async function createLoad(salesOrderNumber: string, cookie: string) {
     new Request("http://portal.test/api/orders", {
       method: "POST",
       headers: headers(cookie),
-      body: JSON.stringify({ salesOrderNumber, ...lane, customerCost: 1750, comments: "Portal build" }),
+      body: JSON.stringify({ salesOrderNumber, ...lane, truckType: "Flatbed", customerCost: 1750, comments: "Portal build" }),
     }),
   );
   const body = await response.json();

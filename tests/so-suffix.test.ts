@@ -47,7 +47,7 @@ async function post(body: unknown, session = customerSession()) {
     new Request("http://portal.test/api/orders", {
       method: "POST",
       headers: headers(cookie),
-      body: JSON.stringify(body),
+      body: JSON.stringify({ truckType: "Flatbed", ...(body as Record<string, unknown>) }),
     }),
   );
 }

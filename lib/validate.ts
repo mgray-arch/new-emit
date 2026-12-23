@@ -52,7 +52,7 @@ const orderFields = {
     .union([z.enum(PORTAL_STATUSES), z.literal("shipped")])
     .optional()
     .transform((value): PortalStatus | undefined => (value === "shipped" ? "in_transit" : value)),
-  truckType: z.string().trim().min(1).max(80).nullable().optional(),
+  truckType: z.string().trim().min(1, "Truck type is required.").max(80).nullable().optional(),
   transit: z.enum(TRANSIT_OPTIONS).nullable().optional(),
   shipDate: dateField,
   shipTime: z.string().regex(HH_MM, "Use HH:MM").nullable().optional(),
@@ -104,9 +104,25 @@ function checkSalesOrders(
   }
 }
 
+function requireTruckType(
+  value: { truckType?: string | null },
+  ctx: z.RefinementCtx,
+  mode: "create" | "patch",
+) {
+  if (mode === "create" && !value.truckType) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Truck type is required.", path: ["truckType"] });
+    return;
+  }
+  // A patch that omits truck type keeps the stored value. Sending null clears it, which is rejected.
+  if (mode === "patch" && value.truckType === null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Truck type is required.", path: ["truckType"] });
+  }
+}
+
 export const orderInputSchema = z.object(orderFields).superRefine((value, ctx) => {
   requireRoute(value, ctx, "create");
   checkSalesOrders(value, ctx, "create");
+  requireTruckType(value, ctx, "create");
 });
 
 export const orderPatchSchema = z
@@ -115,6 +131,7 @@ export const orderPatchSchema = z
   .superRefine((value, ctx) => {
     requireRoute(value, ctx, "patch");
     checkSalesOrders(value, ctx, "patch");
+    requireTruckType(value, ctx, "patch");
   });
 
 export const siteSchema = z.object({

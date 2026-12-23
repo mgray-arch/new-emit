@@ -78,6 +78,7 @@ async function makeLoad(salesOrderNumber: string, company = "Kodiak"): Promise<C
       headers: headers(customerCookie, true),
       body: JSON.stringify({
         salesOrderNumber,
+        truckType: "Flatbed",
         origin: { company: "EMIT", address1: "2437 Allen Avenue", city: "Sheridan", state: "WY", postalCode: "82801" },
         destination: { company, address1: "1 Dock", city: "Houston", state: "TX", postalCode: "77002" },
         shipDate: "2026-11-24",

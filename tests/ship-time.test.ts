@@ -15,6 +15,7 @@ const place = (company: string, city: string, state: string) => ({
 function parseTime(shipTime: unknown) {
   return orderInputSchema.safeParse({
     salesOrderNumber: "SO-TIME",
+    truckType: "Flatbed",
     shipTime,
     stops: [
       { kind: "pickup", place: place("EMIT", "Sheridan", "WY") },

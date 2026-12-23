@@ -41,7 +41,7 @@ async function post(body: unknown) {
     new Request("http://portal.test/api/orders", {
       method: "POST",
       headers: { "content-type": "application/json", cookie, host: "portal.test", origin: "http://portal.test" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ truckType: "Flatbed", ...(body as Record<string, unknown>) }),
     }),
   );
 }
@@ -67,7 +67,7 @@ describe("one SO per field", () => {
   it("validates the API body the same way", () => {
     expect(orderInputSchema.safeParse({ salesOrders: [{ number: "SO1, SO2", stopId: "d1" }], stops: twoDrops }).success).toBe(false);
     expect(orderInputSchema.safeParse({ salesOrders: [{ number: "SO1", stopId: null }], stops: twoDrops }).success).toBe(false);
-    const ok = orderInputSchema.parse({ salesOrders: [{ number: "so1", stopId: "d1" }, { number: "so2", stopId: "d2" }], stops: twoDrops });
+    const ok = orderInputSchema.parse({ salesOrders: [{ number: "so1", stopId: "d1" }, { number: "so2", stopId: "d2" }], stops: twoDrops, truckType: "Flatbed" });
     expect(ok.salesOrders?.map((line) => line.number)).toEqual(["SO1", "SO2"]);
     expect(orderInputSchema.safeParse({ stops: twoDrops }).success).toBe(false);
     expect(orderPatchSchema.safeParse({ comments: "x" }).success).toBe(true);
@@ -179,6 +179,7 @@ describe("multiple SOs on a multi-drop load", () => {
         { number: "so-b", stopId: "d2" },
       ],
       stops: twoDrops,
+      truckType: "Flatbed",
     });
     const payload = toSamCreatePayload(input, customerSession());
     expect(payload.customerReference).toBe("SO-A, SO-B");

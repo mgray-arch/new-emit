@@ -640,6 +640,7 @@ export default function LoadForm({
   readOnly = false,
   allowDelivered = false,
   onEnterCost,
+  truckTypeError = "",
 }: {
   draft: Draft;
   setDraft: (draft: Draft) => void;
@@ -651,6 +652,7 @@ export default function LoadForm({
   allowDelivered?: boolean;
   /** Enter in the cost field saves the load. The list card has its own editor. */
   onEnterCost?: () => void;
+  truckTypeError?: string;
 }) {
   const shipTimeId = useId();
   return (
@@ -699,8 +701,17 @@ export default function LoadForm({
       <SalesOrdersEditor draft={draft} setDraft={setDraft} readOnly={readOnly} />
       <div className="grid-2">
         <div className="field">
-          <label>Truck Type (optional)</label>
-          <select value={draft.truckType} onChange={(event) => setDraft({ ...draft, truckType: event.target.value })}>
+          <label htmlFor="load-truck-type">Truck Type</label>
+          <select
+            id="load-truck-type"
+            aria-label="Truck Type"
+            aria-required="true"
+            aria-invalid={Boolean(truckTypeError)}
+            required
+            disabled={readOnly}
+            value={draft.truckType}
+            onChange={(event) => setDraft({ ...draft, truckType: event.target.value })}
+          >
             <option value="">Select truck type</option>
             {(draft.truckType && !(TRUCK_TYPES as readonly string[]).includes(draft.truckType)
               ? [draft.truckType, ...TRUCK_TYPES]
@@ -709,6 +720,7 @@ export default function LoadForm({
               <option key={type}>{type}</option>
             ))}
           </select>
+          {truckTypeError ? <p className="error">{truckTypeError}</p> : null}
         </div>
         <div className="field">
           <label>Transit Time (optional)</label>

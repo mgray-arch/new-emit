@@ -576,7 +576,7 @@ describe("entered by on a new load", () => {
     expect(formatEnteredBy(oldOrder.enteredByName, oldOrder.enteredByEmail)).toBe("Unknown");
   });
 
-  it("stores Ainsley when the equipment is missing, mentions her, and does not ping again on reassignment", async () => {
+  it("rejects a portal create with no truck type, and still lets Select reassign the owner", async () => {
     process.env.SLACK_NEW_LOADS_WEBHOOK_URL = "https://hooks.slack.test/new-loads";
     process.env.SLACK_USER_ID_AINSLEY = "UAINSLEY1";
     const posts: string[] = [];
@@ -586,6 +586,22 @@ describe("entered by on a new load", () => {
     });
     const cookie = await sessionCookie(customerSession());
     const admin = await sessionCookie(adminSession());
+    const missing = await createOrderRoute(
+      new Request("http://portal.test/api/orders", {
+        method: "POST",
+        headers: headers(cookie),
+        body: JSON.stringify({
+          salesOrderNumber: "SO-CHECK-MISSING",
+          origin: emit,
+          destination: destination("TX"),
+          customerCost: 2200,
+        }),
+      }),
+    );
+    expect(missing.status).toBe(400);
+    expect((await missing.json()).error).toBe("Truck type is required.");
+    expect(posts).toHaveLength(0);
+
     const created = await createOrderRoute(
       new Request("http://portal.test/api/orders", {
         method: "POST",
@@ -594,6 +610,7 @@ describe("entered by on a new load", () => {
           salesOrderNumber: "SO-CHECK",
           origin: emit,
           destination: destination("TX"),
+          truckType: "24' Box Truck",
           customerCost: 2200,
         }),
       }),
@@ -607,10 +624,10 @@ describe("entered by on a new load", () => {
       owner: string;
       owner_needs_check: number;
     };
-    expect(row).toEqual({ owner: "Ainsley", owner_needs_check: 1 });
+    expect(row).toEqual({ owner: "Ainsley", owner_needs_check: 0 });
     expect(posts).toHaveLength(1);
     expect(posts[0]).toContain("Owner: <@UAINSLEY1>");
-    expect(posts[0]).toContain("Needs a human check. Equipment or destination was missing.");
+    expect(posts[0]).not.toContain("Needs a human check. Equipment or destination was missing.");
     expect(posts[0]).not.toMatch(/2200|carrier|8765/);
 
     const listed = await listOrdersRoute(new Request("http://portal.test/api/orders?q=SO-CHECK", { headers: headers(cookie) }));
@@ -618,7 +635,7 @@ describe("entered by on a new load", () => {
     const selectList = await listOrdersRoute(new Request("http://portal.test/api/orders?q=SO-CHECK", { headers: headers(admin) }));
     const selectRow = (await selectList.json()).orders.find((order: CustomerOrder) => order.id === id);
     expect(selectRow.owner).toBe("Ainsley");
-    expect(selectRow.ownerNeedsCheck).toBe(true);
+    expect(selectRow.ownerNeedsCheck).toBe(false);
 
     const moved = await setOwnerRoute(
       new Request(`http://portal.test/api/admin/orders/${id}/owner`, {

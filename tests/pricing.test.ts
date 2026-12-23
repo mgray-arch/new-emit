@@ -107,6 +107,7 @@ describe("pricing follows the EMIT admin role", () => {
         headers: headers(emitAdmin),
         body: JSON.stringify({
           salesOrderNumber: "SO-EMIT-ADMIN",
+          truckType: "Flatbed",
           origin: { company: "EMIT Technologies", address1: "2437 Allen Avenue", city: "Sheridan", state: "WY", postalCode: "82801" },
           destination: { company: "Kodiak Gas Services", address1: "6801 Brooklyn Court", city: "Oklahoma City", state: "OK", postalCode: "73132" },
           customerCost: 1325,

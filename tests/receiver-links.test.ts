@@ -56,6 +56,7 @@ describe("receiver links", () => {
         headers,
         body: JSON.stringify({
           salesOrderNumber: "SO-RCV-CYPRESS",
+          truckType: "Flatbed",
           customerCost: 4242.42,
           comments: "Carrier pay is $8,765.43. See the rate confirmation. PAY-SENTINEL-424242",
           stops: [pickup("EMIT NORTH", "Sheridan", "WY"), drop("Cypress Dock LLC", "Cypress", "TX")],
@@ -74,6 +75,7 @@ describe("receiver links", () => {
         headers,
         body: JSON.stringify({
           salesOrderNumber: "SO-RCV-PICKUP-ONLY",
+          truckType: "Flatbed",
           stops: [pickup("Cypress Dock LLC", "Cypress", "TX"), drop("Enchanted Rock LLC", "Houston", "TX")],
         }),
       }),
