@@ -67,8 +67,8 @@ export function messageNoticeText(notice: MessageNotice): string {
 }
 
 /**
- * What an email would say. This repo has no mail provider, so nothing is sent.
- * A later provider can send this draft without reading the stored message.
+ * Preview draft for MESSAGE_NOTIFY_EMAILS. Those addresses are not mailed.
+ * People who can read Messages get the full note from deliverMessageEmails.
  */
 export function messageEmailDraft(
   notice: MessageNotice,
@@ -82,7 +82,7 @@ export function messageEmailDraft(
 
 /**
  * Tell Select that an EMIT person posted. A missing webhook does nothing.
- * Email addresses are accepted and not delivered: there is no mail sender in this app.
+ * MESSAGE_NOTIFY_EMAILS is not a mailing list. Portal users are mailed separately.
  * A failed Slack post does not fail the message.
  */
 export async function notifySelectOfEmitMessage(

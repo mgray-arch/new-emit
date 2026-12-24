@@ -272,8 +272,8 @@ export default function MessagesPanel() {
       <main className="page messages-page">
         <h1>Messages</h1>
         <p className="lede">
-          One thread for EMIT and Select. Pick a load or type its number. People reply here. The assistant does not. Carrier
-          pay and rate confirmations stay off this thread.
+          One thread for EMIT and Select. Pick a load or type its number. People reply here, or by replying to the email
+          copy. The assistant does not. Carrier pay and rate confirmations stay off this thread.
         </p>
         {problem ? <p className="warn">{problem}</p> : null}
         <div className="thread" ref={scroller} role="log" aria-label="Messages">

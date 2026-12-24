@@ -4,6 +4,7 @@ import { withTransaction } from "@/lib/db";
 import { PortalError } from "@/lib/http";
 import { likeContains, OPEN_LOAD_SQL } from "@/lib/orders";
 import { chatEnabledFor } from "@/lib/users";
+import { deliverMessageEmails } from "@/lib/message-email";
 import {
   messagePreview,
   messageThreadUrl,
@@ -270,7 +271,7 @@ async function requireLoad(ctx: PortalContext, loadId: string): Promise<LoadOpti
 export async function postMessage(
   ctx: PortalContext,
   session: Session,
-  input: { body: string; loadId?: string | null },
+  input: { body: string; loadId?: string | null; notify?: boolean },
 ): Promise<MessageView> {
   await assertCanWrite(ctx, session);
   const body = cleanMessageBody(input.body);
@@ -336,16 +337,28 @@ export async function postMessage(
     catalog,
   );
 
-  if (side === "emit") {
-    const notice: MessageNotice = {
+  if (input.notify !== false) {
+    if (side === "emit") {
+      const notice: MessageNotice = {
+        authorName,
+        authorEmail,
+        loadNumber: message.load?.loadNumber ?? null,
+        salesOrderNumber: message.load?.salesOrderNumber ?? null,
+        preview: messagePreview(body),
+        threadUrl: messageThreadUrl(),
+      };
+      await notifySelectOfEmitMessage(notice);
+    }
+
+    await deliverMessageEmails(ctx, {
+      authorId: session.userId,
       authorName,
       authorEmail,
-      loadNumber: message.load?.loadNumber ?? null,
-      salesOrderNumber: message.load?.salesOrderNumber ?? null,
-      preview: messagePreview(body),
-      threadUrl: messageThreadUrl(),
-    };
-    await notifySelectOfEmitMessage(notice);
+      body,
+      loadId: attached?.id ?? null,
+      loadNumber: attached?.loadNumber ?? null,
+      salesOrderNumber: attached?.salesOrderNumber ?? null,
+    });
   }
 
   return message;
